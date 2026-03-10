@@ -254,7 +254,35 @@ public class EmpleadosManager {
     //Metodo para generar el reporte completo del empleado
     public void printEmployee(int code)throws IOException{
         if(isEmployeeActive(code)){
+            int cod= remps.readInt();
+            String name= remps.readUTF();
+            double salary= remps.readDouble();
+            Date dateH = new Date(remps.readLong());
             
+            System.out.println("\n*****REPORTE DE EMPLEADO*****");
+            System.out.println("Codigo: "+cod);
+            System.out.println("Nombre: "+name);
+            System.out.println("Salario: "+salary);
+            System.out.println("Fecha de Contratacion: "+dateH);
+            
+            double totalAnual= 0;
+            System.out.println("\n*****VENTAS DEL AÑO ACTUAL*****");
+            try(RandomAccessFile sales= salesFileFor(code)){
+                for(int contador=0;contador<12;contador++){
+                    double ventasMes= sales.readDouble();
+                    sales.readBoolean();
+                    System.out.println("Mes "+(contador+1)+" : "+ventasMes);
+                    totalAnual += ventasMes;
+                }
+            }
+            System.out.println("Total de ventas del año: "+totalAnual);
+            
+            int contadorRecibos=0;
+            try(RandomAccessFile bills= billsFileFor(code)){
+                //registro= 8+8+8+4+4= 32
+                contadorRecibos=(int)(bills.length()/32);
+            }
+            System.out.println("Total de pagos realizados: "+contadorRecibos);
         }else{
             System.out.println("Emplead no exista o esta inactivo.");
         }
